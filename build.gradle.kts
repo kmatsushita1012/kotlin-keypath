@@ -4,7 +4,7 @@ plugins {
 }
 
 allprojects {
-    group = "com.github.matsushitakazuya"
+    group = "com.github.kmatsushita1012.kotlin-keypath"
     version = providers.gradleProperty("VERSION_NAME").get()
 
     repositories {
