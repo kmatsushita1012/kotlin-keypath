@@ -22,3 +22,21 @@ class Container {
         companion object
     }
 }
+
+class WrapperA {
+    @KeyPathable
+    data class State(
+        val value: Int = 0
+    ) {
+        companion object
+    }
+}
+
+class WrapperB {
+    @KeyPathable
+    data class State(
+        val value: Int = 0
+    ) {
+        companion object
+    }
+}

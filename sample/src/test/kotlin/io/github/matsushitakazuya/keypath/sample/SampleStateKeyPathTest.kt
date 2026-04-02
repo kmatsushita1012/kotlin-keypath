@@ -53,4 +53,10 @@ class SampleStateKeyPathTest {
         assertEquals("ok", updated.memo)
         assertEquals(1, updated.value)
     }
+
+    @Test
+    fun same_simple_name_in_different_owners_does_not_conflict() {
+        assertEquals("io.github.matsushitakazuya.keypath.sample.WrapperA.State.value", WrapperA.State.value.id)
+        assertEquals("io.github.matsushitakazuya.keypath.sample.WrapperB.State.value", WrapperB.State.value.id)
+    }
 }

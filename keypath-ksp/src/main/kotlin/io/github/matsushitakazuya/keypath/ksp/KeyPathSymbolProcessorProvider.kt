@@ -8,6 +8,7 @@ import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.processing.SymbolProcessorProvider
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.Modifier
 import com.google.devtools.ksp.validate
 import com.squareup.kotlinpoet.ClassName
@@ -55,21 +56,32 @@ class KeyPathSymbolProcessor(
                 return@forEach
             }
 
-            if (!hasCompanionObject(classDeclaration)) {
+            val companion = findCompanionObject(classDeclaration)
+            if (companion == null) {
                 logger.error("@KeyPathable data class must declare a companion object.", classDeclaration)
                 return@forEach
             }
+            if (companion.simpleName.asString() != "Companion") {
+                logger.error(
+                    "@KeyPathable companion object must be unnamed. Use `companion object` to access paths as ClassName.property.",
+                    companion
+                )
+                return@forEach
+            }
 
-            generateForClass(classDeclaration)
+            generateForClass(classDeclaration, companion)
         }
 
         return deferred
     }
 
-    private fun generateForClass(classDeclaration: KSClassDeclaration) {
+    private fun generateForClass(
+        classDeclaration: KSClassDeclaration,
+        companionDeclaration: KSClassDeclaration
+    ) {
         val packageName = classDeclaration.packageName.asString()
         val classType = classDeclaration.toClassName()
-        val companionType = classType.nestedClass("Companion")
+        val companionType = companionDeclaration.toClassName()
         val fqcn = classDeclaration.qualifiedName?.asString()
 
         if (fqcn == null) {
@@ -88,13 +100,17 @@ class KeyPathSymbolProcessor(
             return
         }
 
-        val properties = classDeclaration
+        val properties: List<KSPropertyDeclaration> = classDeclaration
             .getAllProperties()
+            .filter { it.parentDeclaration == classDeclaration }
             .filter { it.simpleName.asString() in primaryConstructorParams }
             .sortedBy { it.simpleName.asString() }
             .toList()
 
-        val fileSpec = FileSpec.builder(packageName, "${classDeclaration.simpleName.asString()}KeyPathsGenerated")
+        val generatedFileName = fqcn
+            .replace('.', '_')
+            .replace('$', '_') + "_KeyPathsGenerated"
+        val fileSpec = FileSpec.builder(packageName, generatedFileName)
 
         properties.forEach { property ->
             val propertyName = property.simpleName.asString()
@@ -135,8 +151,8 @@ class KeyPathSymbolProcessor(
         fileSpec.build().writeTo(codeGenerator, aggregating = false)
     }
 
-    private fun hasCompanionObject(classDeclaration: KSClassDeclaration): Boolean =
+    private fun findCompanionObject(classDeclaration: KSClassDeclaration): KSClassDeclaration? =
         classDeclaration.declarations
             .filterIsInstance<KSClassDeclaration>()
-            .any { it.isCompanionObject }
+            .firstOrNull { it.isCompanionObject }
 }

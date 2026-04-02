@@ -15,8 +15,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.kmatsushita1012.kotlin-keypath:keypath-runtime:v0.1.1")
-    ksp("com.github.kmatsushita1012.kotlin-keypath:keypath-ksp:v0.1.1")
+    implementation("com.github.kmatsushita1012.kotlin-keypath:keypath-runtime:v0.1.2")
+    ksp("com.github.kmatsushita1012.kotlin-keypath:keypath-ksp:v0.1.2")
 }
 ```
 
@@ -37,3 +37,5 @@ data class State(
 val path: KeyPath<State, List<String>> = State.districts
 val next = State.districts.set(State(), listOf("A"))
 ```
+
+`State.property` 形式で使うため、`companion object` は無名で宣言してください（`companion object Name` はサポートしません）。
