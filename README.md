@@ -15,8 +15,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.kmatsushita1012.kotlin-keypath:keypath-runtime:v0.1.2")
-    ksp("com.github.kmatsushita1012.kotlin-keypath:keypath-ksp:v0.1.2")
+    implementation("com.github.kmatsushita1012.kotlin-keypath:keypath-runtime:v0.1.3")
+    ksp("com.github.kmatsushita1012.kotlin-keypath:keypath-ksp:v0.1.3")
 }
 ```
 

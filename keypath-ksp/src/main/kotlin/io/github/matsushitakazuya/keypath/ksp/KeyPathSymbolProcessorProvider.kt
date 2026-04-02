@@ -148,7 +148,11 @@ class KeyPathSymbolProcessor(
             fileSpec.addProperty(propertySpec)
         }
 
-        fileSpec.build().writeTo(codeGenerator, aggregating = false)
+        fileSpec.build().writeTo(
+            codeGenerator = codeGenerator,
+            aggregating = false,
+            originatingKSFiles = listOfNotNull(classDeclaration.containingFile)
+        )
     }
 
     private fun findCompanionObject(classDeclaration: KSClassDeclaration): KSClassDeclaration? =
